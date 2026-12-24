@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<link rel="apple-touch-icon" href="img/appicon.png">
-<link rel="icon" type="image/png" href="img/appicon-512.png">
+<link rel="apple-touch-icon" href="appicon.png">
+<link rel="icon" type="image/png" href="appicon-512.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>旅行分帳</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -492,7 +492,7 @@ const CUR={TWD:{sym:'NT$',dec:0,name:'台幣'},JPY:{sym:'¥',dec:0,name:'日幣'
 const CATS={food:'餐飲',traffic:'交通',stay:'住宿',shop:'購物',ticket:'門票',other:'其他'};
 const PAY={cash:'現金',card:'信用卡',suica:'西瓜卡'};
 const TAX={jtax:'J-TaxRefund',jpre:'JPrefund',pie:'PIE VAT',gb:'Global Blue',cash:'現金 (機場領)',other:'其他'};
-const TAXI={jtax:'<img src="img/tax-jtax.jpg" alt="J-TaxRefund">',jpre:'<img src="img/tax-jpre.jpg" alt="JPrefund">',pie:'<img src="img/tax-pie.jpg" alt="PIE VAT">',gb:'<img src="img/tax-gb.jpg" alt="Global Blue">',cash:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',other:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'};
+const TAXI={jtax:'<img src="tax-jtax.jpg" alt="J-TaxRefund">',jpre:'<img src="tax-jpre.jpg" alt="JPrefund">',pie:'<img src="tax-pie.jpg" alt="PIE VAT">',gb:'<img src="tax-gb.jpg" alt="Global Blue">',cash:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>',other:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'};
 const refund=e=>Math.floor(num(e.amount)*e.taxRate/(100+e.taxRate));
 let mtab='spend',payF='';
 
@@ -1099,7 +1099,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shar
 document.addEventListener('click',async e=>{if(!e.target.closest('#shrCopy'))return;if(await copyText(window.__shrTxt||''))toast('已複製分帳文字');else toast('請長按下方文字手動複製')});
 /* ---------- member avatars (db trip/avatars {m<i>: 1..4}) ---------- */
 let AVT={};try{AVT=JSON.parse(ls('avatars')||'{}')}catch(e){AVT={}}
-const avSrc=n=>`img/av${n}.png`;
+const avSrc=n=>`av${n}.png`;
 const avOf=i=>AVT['m'+i]||0;
 const avTakenBy=(n,i)=>Object.entries(AVT).find(([k,v])=>v===n&&k!=='m'+i);
 function avGrid(i,sel){return`<div class="avpick">${[1,2,3,4].map(n=>{const t=avTakenBy(n,i);return`<button type="button" class="avo${n===sel?' on':''}${t?' taken':''}" data-avn="${n}"${t?' disabled':''} aria-label="頭貼 ${n}"><img src="${avSrc(n)}" alt="">${t?`<small>${esc(nm(+t[0].slice(1)))}</small>`:''}</button>`}).join('')}</div>`}
@@ -1120,7 +1120,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-iamr
 /* owner picks a name directly in settings: ask for an avatar if none yet */
 document.addEventListener('click',e=>{const b=e.target.closest('#view [data-iam]');if(!b||!isOwn())return;setTimeout(()=>{if(ls('ownerPick')&&me===+b.dataset.iam&&!avOf(me))avSheet()},250)});
 (async()=>{for(let k=0;k<60&&!db;k++)await new Promise(r=>setTimeout(r,500));if(!db)return;db.doc('trip/avatars').onSnapshot(s=>{AVT=s.exists?{...s.data()}:{};try{ls('avatars',JSON.stringify(AVT))}catch(e){}hdrAv();const g=sheet.querySelector('.avpick');if(g&&mask.classList.contains('open')){const ok=sheet.querySelector('#iamOk');const i=ok?+ok.dataset.v:Math.min(me,M().length-1);g.outerHTML=avGrid(i,window.__avSel)}},()=>{})})();
-const _vMeAdm=vMe;vMe=function(){if(isOwn()&&!ls('ownerPick'))return`<div class="card admempty"><img src="img/av0.png" alt=""><b>目前是管理員身分</b><p class="mute">管理員不顯示任何成員的個人消費。<br>如需查看，請到「設定 → 我是誰」選擇成員。</p></div>`;return _vMeAdm.apply(this,arguments)};
+const _vMeAdm=vMe;vMe=function(){if(isOwn()&&!ls('ownerPick'))return`<div class="card admempty"><img src="av0.png" alt=""><b>目前是管理員身分</b><p class="mute">管理員不顯示任何成員的個人消費。<br>如需查看，請到「設定 → 我是誰」選擇成員。</p></div>`;return _vMeAdm.apply(this,arguments)};
 document.addEventListener('click',e=>{const b=e.target.closest('#view [data-iamadm]');if(!b||!isOwn())return;try{localStorage.removeItem(window.LSP+'ownerPick')}catch(x){}ownerUnclaim();render();toast('已切換為管理員')});
 document.addEventListener('compositionend',e=>{const i=e.target;if(i&&i.matches&&i.matches('[data-mem]')){const a=Array.from(i.value);if(a.length>5){i.value=a.slice(0,5).join('');toast('名字最多 5 個字')}}});
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.matches||!i.matches('[data-mem]')||e.isComposing)return;const a=Array.from(i.value);if(a.length>5){i.value=a.slice(0,5).join('');toast('名字最多 5 個字')}});
